@@ -12,11 +12,11 @@
   #c{position:fixed;top:0;left:0;display:block;touch-action:none;}
   .msg{
     position:fixed;left:0;right:0;
-    bottom:calc(13% + env(safe-area-inset-bottom,0px));
+    bottom:calc(17% + env(safe-area-inset-bottom,0px));
     text-align:center;
     font-family:"PingFang SC","HarmonyOS Sans","Microsoft YaHei",-apple-system,sans-serif;
     pointer-events:none;
-    opacity:0;animation:fadeIn 2.2s ease 2.6s forwards;
+    opacity:0;animation:fadeIn 2.4s ease 2.4s forwards;
     padding:0 24px;
   }
   .msg .l1{
@@ -28,14 +28,9 @@
     text-shadow:0 0 8px rgba(255,140,200,.8),0 0 20px rgba(255,80,170,.5);
     opacity:.9;
   }
-  .msg .l3{
-    color:#cfd8ff;font-size:10px;letter-spacing:5px;margin-top:10px;opacity:.55;
-    font-family:"Helvetica Neue",Arial,sans-serif;
-    text-shadow:0 0 10px rgba(180,200,255,.7);
-  }
   @keyframes fadeIn{to{opacity:1}}
   @media (min-aspect-ratio: 1/1){
-    .msg{bottom:calc(5% + env(safe-area-inset-bottom,0px));}
+    .msg{bottom:calc(7% + env(safe-area-inset-bottom,0px));}
     .msg .l1{font-size:16px;}
     .msg .l2{font-size:12px;}
   }
@@ -46,7 +41,6 @@
 <div class="msg">
   <p class="l1">好想和你过一个圣诞节</p>
   <p class="l2">不只是一个，是每一个</p>
-  <p class="l3">MERRY CHRISTMAS</p>
 </div>
 <script>
 (function () {
@@ -55,9 +49,9 @@
   var canvas = document.getElementById('c');
   var ctx = canvas.getContext('2d', { alpha: false });
 
-  var TREE_H = 2.6;
-  var TREE_R = 0.98;
-  var TURNS = 9;
+  var TREE_H = 2.7;
+  var TREE_R = 1.02;
+  var TURNS = 10;
   var FOV = 3.4;
 
   function makeSprite(r, g, b) {
@@ -80,111 +74,46 @@
     white:  makeSprite(255, 248, 255),
     gold:   makeSprite(255, 224, 150),
     cyan:   makeSprite(150, 236, 255),
-    snow:   makeSprite(222, 238, 255),
-    red:    makeSprite(255, 88, 116),
-    green:  makeSprite(112, 250, 168),
-    blue:   makeSprite(118, 182, 255)
+    blue:   makeSprite(120, 180, 255),
+    rose:   makeSprite(255, 110, 180),
+    snow:   makeSprite(222, 238, 255)
   };
 
-  function makeBall(r, g, b) {
-    var S = 72, cv = document.createElement('canvas');
-    cv.width = cv.height = S;
-    var c = cv.getContext('2d');
-    var gd = c.createRadialGradient(S * 0.36, S * 0.32, S * 0.02, S * 0.5, S * 0.5, S * 0.5);
-    gd.addColorStop(0.00, 'rgba(255,255,255,1)');
-    gd.addColorStop(0.16, 'rgba(255,255,255,0.70)');
-    gd.addColorStop(0.36, 'rgba(' + r + ',' + g + ',' + b + ',0.98)');
-    gd.addColorStop(0.68, 'rgba(' + Math.round(r * 0.78) + ',' + Math.round(g * 0.78) + ',' + Math.round(b * 0.78) + ',0.70)');
-    gd.addColorStop(0.90, 'rgba(' + Math.round(r * 0.52) + ',' + Math.round(g * 0.52) + ',' + Math.round(b * 0.52) + ',0.24)');
-    gd.addColorStop(1.00, 'rgba(' + r + ',' + g + ',' + b + ',0)');
-    c.fillStyle = gd;
-    c.beginPath();
-    c.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2);
-    c.fill();
-    return cv;
-  }
-  SP.ballRed   = makeBall(255, 86, 112);
-  SP.ballGold  = makeBall(255, 206, 118);
-  SP.ballCyan  = makeBall(126, 212, 255);
-  SP.ballGreen = makeBall(126, 240, 158);
-  SP.ballPink  = makeBall(238, 138, 230);
-
-  function makeFlake() {
-    var S = 72, cv = document.createElement('canvas');
-    cv.width = cv.height = S;
-    var c = cv.getContext('2d');
-    c.translate(S / 2, S / 2);
-    c.strokeStyle = 'rgba(255,255,255,0.95)';
-    c.lineCap = 'round';
-    c.shadowColor = 'rgba(200,225,255,0.85)';
-    c.shadowBlur = 6;
-    for (var i = 0; i < 6; i++) {
-      c.rotate(Math.PI / 3);
-      c.lineWidth = 2.4;
-      c.beginPath();
-      c.moveTo(0, 0);
-      c.lineTo(0, -S * 0.44);
-      c.stroke();
-      c.lineWidth = 1.6;
-      c.beginPath();
-      c.moveTo(0, -S * 0.22); c.lineTo(-S * 0.10, -S * 0.33);
-      c.moveTo(0, -S * 0.22); c.lineTo(S * 0.10, -S * 0.33);
-      c.moveTo(0, -S * 0.34); c.lineTo(-S * 0.07, -S * 0.43);
-      c.moveTo(0, -S * 0.34); c.lineTo(S * 0.07, -S * 0.43);
-      c.stroke();
-    }
-    return cv;
-  }
-  SP.flake = makeFlake();
-
   var W = 0, H = 0, DPR = 1;
-  var cx = 0, cy = 0, baseScale = 1, scRef = 1;
-  var bgGrad = null, groundGrad = null, moonGrad = null;
-  var parts = [], snow = [], stars = [], flakes = [];
-  var flies = [], sparks = [], bursts = [], meteors = [], flashes = [];
-  var baubles = [], lights = [], pines = [];
-  var nextMeteor = 2.2;
+  var cx = 0, cy = 0, baseScale = 1;
+  var bgGrad = null, groundGrad = null;
+  var parts = [], snow = [], stars = [], flies = [], sparks = [], bursts = [], meteors = [], trails = [], halos = [];
+  var nextMeteor = 3;
   var startTime = 0, lastNow = 0;
-  var rotY = 0, spin = 0.40, vel = 0;
+  var rotY = 0, spin = 0.32, vel = 0;
   var dragging = false, lastPX = 0;
   var downX = 0, downY = 0, downT = 0, moved = 0;
 
-  var cosR = 1, sinR = 0, sc = 1;
-  var PB = { x: 0, y: 0, p: 1 };
-  function project(wx, wy, wz) {
-    var x1 = wx * cosR - wz * sinR;
-    var z1 = wx * sinR + wz * cosR;
-    var per = FOV / (FOV + z1);
-    PB.x = cx + x1 * per * sc;
-    PB.y = cy - wy * per * sc;
-    PB.p = per;
-    return PB;
-  }
-
   function pickKey(t) {
     var r = Math.random();
-    if (t > 0.78) {
-      if (r < 0.34) return 'gold';
-      if (r < 0.72) return 'white';
-      if (r < 0.90) return 'pink';
+    if (t > 0.8) {
+      if (r < 0.32) return 'gold';
+      if (r < 0.7) return 'white';
+      if (r < 0.88) return 'pink';
       return 'purple';
     }
-    if (t < 0.32) {
-      if (r < 0.44) return 'purple';
-      if (r < 0.82) return 'pink';
-      if (r < 0.94) return 'white';
-      return 'cyan';
+    if (t < 0.28) {
+      if (r < 0.4) return 'purple';
+      if (r < 0.78) return 'pink';
+      if (r < 0.92) return 'cyan';
+      return 'blue';
     }
-    if (r < 0.46) return 'pink';
-    if (r < 0.70) return 'purple';
-    if (r < 0.90) return 'white';
-    if (r < 0.96) return 'gold';
-    return 'cyan';
+    if (r < 0.34) return 'pink';
+    if (r < 0.58) return 'purple';
+    if (r < 0.76) return 'rose';
+    if (r < 0.88) return 'gold';
+    if (r < 0.96) return 'cyan';
+    return 'blue';
   }
 
   function build() {
     parts = [];
-    var N = Math.round(Math.min(2600, Math.max(1200, (W * H) / 240)));
+    var N = Math.round(Math.min(4200, Math.max(1800, (W * H) / 180)));
     var spiralN = Math.floor(N * 0.58);
 
     for (var i = 0; i < N; i++) {
@@ -192,128 +121,90 @@
 
       if (i < spiralN) {
         t = i / spiralN;
-        ang = t * TURNS * Math.PI * 2 + (Math.random() - 0.5) * 0.10;
-        var rm1 = TREE_R * Math.pow(1 - t, 0.94);
-        rad = rm1 * (0.93 + Math.random() * 0.10);
+        ang = t * TURNS * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
+        var rm1 = TREE_R * Math.pow(1 - t, 0.92);
+        rad = rm1 * (0.92 + Math.random() * 0.12);
       } else {
-        t = Math.pow(Math.random(), 0.82);
+        t = Math.pow(Math.random(), 0.8);
         ang = Math.random() * Math.PI * 2;
-        var rm2 = TREE_R * Math.pow(1 - t, 0.94);
-        rad = rm2 * Math.pow(Math.random(), 0.42);
+        var rm2 = TREE_R * Math.pow(1 - t, 0.92);
+        rad = rm2 * Math.pow(Math.random(), 0.44);
       }
 
-      var y = (t - 0.5) * TREE_H + (Math.random() - 0.5) * 0.05;
+      var y = (t - 0.5) * TREE_H + (Math.random() - 0.5) * 0.04;
       var x = Math.cos(ang) * rad;
       var z = Math.sin(ang) * rad;
 
       var sa = Math.random() * Math.PI * 2;
       var sb = Math.acos(2 * Math.random() - 1);
-      var sr = 3.8 + Math.random() * 7.6;
+      var sr = 4 + Math.random() * 5.5;
 
       var isOrn = Math.random() < 0.026;
-      var key = isOrn ? (Math.random() < 0.55 ? 'gold' : 'white') : pickKey(t);
+      var key = isOrn ? (Math.random() < 0.5 ? 'gold' : 'white') : pickKey(t);
 
       parts.push({
-        idx: i,
-        u: t,
-        done: false,
         x: x, y: y, z: z, key: key,
         rr: rad / TREE_R,
         ox: Math.sin(sb) * Math.cos(sa) * sr,
         oy: Math.cos(sb) * sr * 0.85,
         oz: Math.sin(sb) * Math.sin(sa) * sr,
-        size: isOrn ? (0.048 + Math.random() * 0.028) : (0.014 + Math.random() * 0.024),
-        alpha: isOrn ? (0.85 + Math.random() * 0.15) : (0.30 + Math.random() * 0.42),
+        size: isOrn ? (0.052 + Math.random() * 0.028) : (0.013 + Math.random() * 0.026),
+        alpha: isOrn ? (0.88 + Math.random() * 0.12) : (0.28 + Math.random() * 0.44),
         ph: Math.random() * Math.PI * 2,
-        sp: 0.7 + Math.random() * 1.9,
-        delay: 70 + t * 900 + Math.random() * 260
+        sp: 0.55 + Math.random() * 1.85,
+        delay: 70 + t * 900,
+        pulse: Math.random()
       });
     }
   }
 
   function buildSnow() {
     snow = [];
-    var n = Math.round(Math.min(120, Math.max(45, (W * H) / 16000)));
+    var n = Math.round(Math.min(220, Math.max(80, (W * H) / 9000)));
     for (var i = 0; i < n; i++) {
+      var r = Math.random();
       snow.push({
         x: Math.random() * W,
         y: Math.random() * H,
-        r: 0.8 + Math.random() * 2.2,
-        vy: 12 + Math.random() * 34,
-        vx: -10 + Math.random() * 20,
+        r: r < 0.75 ? 0.7 + Math.random() * 1.8 : 1.8 + Math.random() * 2.6,
+        vy: 10 + Math.random() * 40,
+        vx: -12 + Math.random() * 24,
         ph: Math.random() * Math.PI * 2,
-        a: 0.18 + Math.random() * 0.42
-      });
-    }
-  }
-
-  function buildFlakes() {
-    flakes = [];
-    var n = W > H ? 11 : 15;
-    for (var i = 0; i < n; i++) {
-      flakes.push({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        r: 3.6 + Math.random() * 5.4,
-        vy: 14 + Math.random() * 26,
-        vx: -8 + Math.random() * 16,
-        rot: Math.random() * Math.PI * 2,
-        vr: -0.5 + Math.random(),
-        ph: Math.random() * Math.PI * 2,
-        a: 0.14 + Math.random() * 0.26
+        a: 0.15 + Math.random() * 0.5,
+        layer: r < 0.75 ? 0 : 1
       });
     }
   }
 
   function buildStars() {
     stars = [];
-    var n = Math.round(Math.min(110, Math.max(50, (W * H) / 16000)));
+    var n = Math.round(Math.min(160, Math.max(70, (W * H) / 11000)));
     for (var i = 0; i < n; i++) {
       stars.push({
         x: Math.random() * W,
-        y: Math.random() * H * 0.92,
-        r: 0.5 + Math.random() * 1.3,
+        y: Math.random() * H * 0.9,
+        r: 0.45 + Math.random() * 1.4,
         ph: Math.random() * Math.PI * 2,
-        sp: 0.5 + Math.random() * 1.6,
-        a: 0.12 + Math.random() * 0.45
-      });
-    }
-  }
-
-  function buildPines() {
-    pines = [];
-    var conf = [
-      { dx: -0.455, h: 0.108, sh: 1.0 },
-      { dx: -0.375, h: 0.075, sh: 0.8 },
-      { dx: 0.415, h: 0.096, sh: 1.0 },
-      { dx: 0.485, h: 0.066, sh: 0.75 }
-    ];
-    var gy = cy + TREE_H * 0.5 * baseScale;
-    for (var i = 0; i < conf.length; i++) {
-      pines.push({
-        x: cx + conf[i].dx * W,
-        y: gy + H * 0.035,
-        h: H * conf[i].h,
-        w: H * conf[i].h * 0.50 * conf[i].sh,
-        a: 0.26 + Math.random() * 0.10
+        sp: 0.4 + Math.random() * 1.8,
+        a: 0.1 + Math.random() * 0.5
       });
     }
   }
 
   function buildFlies() {
     flies = [];
-    var n = W > H ? 20 : 26;
+    var n = W > H ? 24 : 32;
     for (var i = 0; i < n; i++) {
       flies.push({
         ang: Math.random() * Math.PI * 2,
-        rate: 0.45 + Math.random() * 0.95,
+        rate: 0.4 + Math.random() * 1.1,
         u: Math.random(),
-        vup: 0.035 + Math.random() * 0.075,
+        vup: 0.03 + Math.random() * 0.08,
         wob: Math.random() * Math.PI * 2,
-        rr: 0.95 + Math.random() * 0.30,
-        a: 0.42 + Math.random() * 0.38,
-        size: 0.008 + Math.random() * 0.013,
-        key: Math.random() < 0.55 ? 'gold' : 'white'
+        rr: 0.92 + Math.random() * 0.35,
+        a: 0.4 + Math.random() * 0.4,
+        size: 0.007 + Math.random() * 0.014,
+        key: Math.random() < 0.5 ? 'gold' : (Math.random() < 0.75 ? 'white' : 'cyan')
       });
     }
   }
@@ -321,64 +212,54 @@
   function newSpark(seed) {
     var u = Math.random();
     var ang = Math.random() * Math.PI * 2;
-    var rad = TREE_R * Math.pow(1 - u, 0.94) * (0.72 + Math.random() * 0.38);
+    var rad = TREE_R * Math.pow(1 - u, 0.92) * (0.7 + Math.random() * 0.4);
     var r = Math.random();
     return {
       x: Math.cos(ang) * rad,
       y: (u - 0.5) * TREE_H,
       z: Math.sin(ang) * rad,
-      vy: 0.09 + Math.random() * 0.20,
+      vy: 0.08 + Math.random() * 0.22,
       ph: Math.random() * Math.PI * 2,
-      life: seed ? Math.random() * 2.6 : 0,
-      max: 1.9 + Math.random() * 1.9,
-      size: 0.009 + Math.random() * 0.015,
-      key: r < 0.46 ? 'pink' : (r < 0.82 ? 'white' : 'gold')
+      life: seed ? Math.random() * 3 : 0,
+      max: 2.2 + Math.random() * 2.2,
+      size: 0.008 + Math.random() * 0.016,
+      key: r < 0.38 ? 'pink' : (r < 0.72 ? 'white' : (r < 0.9 ? 'gold' : 'cyan'))
     };
   }
 
   function buildSparks() {
     sparks = [];
-    var n = W > H ? 34 : 44;
+    var n = W > H ? 40 : 52;
     for (var i = 0; i < n; i++) sparks.push(newSpark(true));
   }
 
-  function buildBaubles() {
-    baubles = [];
-    var keys = ['ballRed', 'ballGold', 'ballCyan', 'ballGreen', 'ballPink'];
-    var n = W > H ? 24 : 30;
-    for (var i = 0; i < n; i++) {
-      var u = 0.05 + Math.random() * 0.86;
-      var ang = Math.random() * Math.PI * 2;
-      var rad = TREE_R * Math.pow(1 - u, 0.94) * 1.02;
-      baubles.push({
-        u: u,
-        x: Math.cos(ang) * rad,
-        y: (u - 0.5) * TREE_H - 0.03,
-        z: Math.sin(ang) * rad,
-        key: keys[Math.floor(Math.random() * keys.length)],
-        size: 0.029 + Math.random() * 0.015,
-        ph: Math.random() * Math.PI * 2
-      });
-    }
+  function newTrail() {
+    var u = Math.random();
+    var ang = Math.random() * Math.PI * 2;
+    var rad = TREE_R * Math.pow(1 - u, 0.92) * (0.65 + Math.random() * 0.3);
+    return {
+      x: Math.cos(ang) * rad,
+      y: (u - 0.5) * TREE_H,
+      z: Math.sin(ang) * rad,
+      life: 0,
+      max: 0.9 + Math.random() * 0.7,
+      size: 0.011 + Math.random() * 0.012,
+      key: Math.random() < 0.5 ? 'gold' : 'white',
+      ang: ang,
+      vAng: 0.6 + Math.random() * 1.2
+    };
   }
 
-  function buildLights() {
-    lights = [];
-    var keys = ['gold', 'red', 'green', 'blue', 'pink'];
-    var n = W > H ? 58 : 70;
-    for (var i = 0; i < n; i++) {
-      var u = i / n;
-      var ang = u * TURNS * Math.PI * 2 * 0.97 + 0.6;
-      var rad = TREE_R * Math.pow(1 - u, 0.94) * 1.05;
-      lights.push({
-        u: u,
-        x: Math.cos(ang) * rad,
-        y: (u - 0.5) * TREE_H,
-        z: Math.sin(ang) * rad,
-        key: keys[i % keys.length],
-        i: i
-      });
-    }
+  function newHalo() {
+    return {
+      x: (Math.random() - 0.5) * TREE_R * 1.6,
+      y: (Math.random() - 0.5) * TREE_H * 0.9,
+      z: (Math.random() - 0.5) * TREE_R * 1.6,
+      life: 0,
+      max: 1.4 + Math.random() * 1.2,
+      size: 0.09 + Math.random() * 0.1,
+      key: Math.random() < 0.5 ? 'pink' : (Math.random() < 0.75 ? 'purple' : 'cyan')
+    };
   }
 
   function resize() {
@@ -393,35 +274,27 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
     cx = W / 2;
-    cy = H * 0.42;
-    baseScale = Math.min(H * (W > H ? 0.52 : 0.56) / TREE_H, W * 0.80 / (2 * TREE_R));
+    cy = H * (W > H ? 0.42 : 0.44);
+    baseScale = Math.min(H * (W > H ? 0.52 : 0.58) / TREE_H, W * 0.8 / (2 * TREE_R));
 
-    bgGrad = ctx.createRadialGradient(cx, H * 0.38, 0, cx, H * 0.38, Math.max(W, H) * 0.95);
-    bgGrad.addColorStop(0.00, '#180e28');
-    bgGrad.addColorStop(0.40, '#0c0718');
+    bgGrad = ctx.createRadialGradient(cx, H * 0.4, 0, cx, H * 0.4, Math.max(W, H) * 0.95);
+    bgGrad.addColorStop(0.00, '#1a0f2a');
+    bgGrad.addColorStop(0.35, '#10081c');
+    bgGrad.addColorStop(0.75, '#070412');
     bgGrad.addColorStop(1.00, '#020106');
 
     var gy = cy + TREE_H * 0.5 * baseScale;
-    groundGrad = ctx.createRadialGradient(cx, gy, 0, cx, gy, baseScale * 0.9);
-    groundGrad.addColorStop(0.00, 'rgba(255,105,190,0.22)');
-    groundGrad.addColorStop(0.55, 'rgba(200,90,255,0.08)');
-    groundGrad.addColorStop(1.00, 'rgba(255,105,190,0)');
-
-    var mr = Math.min(W, H) * 0.042;
-    moonGrad = ctx.createRadialGradient(W * 0.835, H * 0.145, mr * 0.2, W * 0.835, H * 0.145, mr * 3.4);
-    moonGrad.addColorStop(0.00, 'rgba(255,246,222,0.12)');
-    moonGrad.addColorStop(0.35, 'rgba(238,232,250,0.05)');
-    moonGrad.addColorStop(1.00, 'rgba(220,225,255,0)');
+    groundGrad = ctx.createRadialGradient(cx, gy, 0, cx, gy, baseScale * 1.1);
+    groundGrad.addColorStop(0.00, 'rgba(255,110,195,0.28)');
+    groundGrad.addColorStop(0.45, 'rgba(180,120,255,0.12)');
+    groundGrad.addColorStop(0.80, 'rgba(120,200,255,0.05)');
+    groundGrad.addColorStop(1.00, 'rgba(255,110,195,0)');
 
     if (!parts.length) build();
     buildSnow();
-    buildFlakes();
     buildStars();
-    buildPines();
     buildFlies();
     buildSparks();
-    buildBaubles();
-    buildLights();
   }
 
   function onDown(e) {
@@ -437,35 +310,37 @@
     var dx = e.clientX - lastPX;
     lastPX = e.clientX;
     moved += Math.abs(dx);
-    rotY += dx * 0.0065;
-    vel = dx * 0.0065;
-    if (vel > 3) vel = 3;
-    if (vel < -3) vel = -3;
+    rotY += dx * 0.006;
+    vel = dx * 0.006;
+    if (vel > 2.6) vel = 2.6;
+    if (vel < -2.6) vel = -2.6;
   }
   function onUp(e) {
     if (dragging) {
       var nowMs = (window.performance && performance.now) ? performance.now() : Date.now();
-      if (moved < 8 && nowMs - downT < 380) burst(downX, downY);
+      if (moved < 8 && nowMs - downT < 400) {
+        burst(downX, downY);
+      }
     }
     dragging = false;
   }
 
   function burst(px, py) {
-    for (var i = 0; i < 26; i++) {
+    for (var i = 0; i < 28; i++) {
       var a = Math.random() * Math.PI * 2;
-      var sp = 45 + Math.random() * 175;
+      var sp = 40 + Math.random() * 180;
       var r = Math.random();
       bursts.push({
         x: px, y: py,
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp,
         life: 0,
-        max: 0.7 + Math.random() * 0.6,
-        size: 1.8 + Math.random() * 3.4,
-        key: r < 0.42 ? 'gold' : (r < 0.76 ? 'pink' : 'white')
+        max: 0.8 + Math.random() * 0.7,
+        size: 1.6 + Math.random() * 3.6,
+        key: r < 0.3 ? 'gold' : (r < 0.6 ? 'pink' : (r < 0.85 ? 'white' : 'cyan'))
       });
     }
-    if (bursts.length > 240) bursts.splice(0, bursts.length - 240);
+    if (bursts.length > 260) bursts.splice(0, bursts.length - 260);
   }
 
   if (window.PointerEvent) {
@@ -483,216 +358,6 @@
     canvas.addEventListener('touchend', onUp);
   }
 
-  function drawMoon() {
-    var mx = W * 0.845, my = H * 0.135;
-    var mr = Math.min(W, H) * 0.042;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = moonGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    var mg = ctx.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, mr * 0.1, mx, my, mr);
-    mg.addColorStop(0, 'rgba(255,250,235,0.72)');
-    mg.addColorStop(0.70, 'rgba(240,235,215,0.60)');
-    mg.addColorStop(1.00, 'rgba(215,215,235,0.34)');
-    ctx.fillStyle = mg;
-    ctx.beginPath();
-    ctx.arc(mx, my, mr, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(203,205,222,0.32)';
-    ctx.beginPath(); ctx.arc(mx - mr * 0.28, my - mr * 0.18, mr * 0.17, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(mx + mr * 0.25, my + mr * 0.28, mr * 0.12, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(mx + mr * 0.08, my - mr * 0.42, mr * 0.09, 0, Math.PI * 2); ctx.fill();
-  }
-
-  function drawPines() {
-    ctx.globalCompositeOperation = 'source-over';
-    for (var i = 0; i < pines.length; i++) {
-      var p = pines[i];
-      var baseY = p.y;
-      ctx.globalAlpha = p.a;
-      ctx.fillStyle = '#20314f';
-      for (var l = 0; l < 3; l++) {
-        var lw = p.w * (1 - l * 0.26);
-        var topY = baseY - p.h + p.h * 0.34 * l;
-        var botY = baseY - p.h + p.h * (0.55 + 0.22 * l);
-        ctx.beginPath();
-        ctx.moveTo(p.x, topY);
-        ctx.lineTo(p.x - lw / 2, botY);
-        ctx.lineTo(p.x + lw / 2, botY);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.fillStyle = '#161f34';
-      ctx.fillRect(p.x - p.w * 0.055, baseY - p.h * 0.06, p.w * 0.11, p.h * 0.09);
-      ctx.globalAlpha = p.a * 0.9;
-      ctx.fillStyle = 'rgba(205,224,255,0.50)';
-      ctx.beginPath();
-      ctx.moveTo(p.x, baseY - p.h);
-      ctx.lineTo(p.x - p.w * 0.18, baseY - p.h * 0.74);
-      ctx.lineTo(p.x + p.w * 0.18, baseY - p.h * 0.74);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function drawSnowGround(gy) {
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.save();
-    ctx.translate(cx, gy);
-    ctx.scale(1, 0.30);
-    var R = sc * 1.18;
-    var g = ctx.createRadialGradient(0, 0, R * 0.08, 0, 0, R);
-    g.addColorStop(0.00, 'rgba(236,245,255,0.46)');
-    g.addColorStop(0.34, 'rgba(208,226,255,0.27)');
-    g.addColorStop(0.70, 'rgba(188,210,255,0.10)');
-    g.addColorStop(1.00, 'rgba(176,200,255,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, 0, R, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawSnowman(x, yb, s) {
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.save();
-    ctx.translate(x, yb);
-
-    var sg = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 1.5);
-    sg.addColorStop(0, 'rgba(190,215,255,0.20)');
-    sg.addColorStop(1, 'rgba(190,215,255,0)');
-    ctx.fillStyle = sg;
-    ctx.beginPath(); ctx.ellipse(0, 0, s * 1.5, s * 0.35, 0, 0, Math.PI * 2); ctx.fill();
-
-    function ball(cy2, r) {
-      var g = ctx.createRadialGradient(-r * 0.32, cy2 - r * 0.36, r * 0.1, 0, cy2, r);
-      g.addColorStop(0, 'rgba(255,255,255,1)');
-      g.addColorStop(0.62, 'rgba(233,241,255,0.98)');
-      g.addColorStop(1, 'rgba(176,198,235,0.95)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, cy2, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    var rBody = s, rHead = s * 0.64;
-    var hy = -rBody * 2 - rHead * 0.72;
-    ball(-rBody, rBody);
-    ball(hy, rHead);
-
-    ctx.fillStyle = 'rgba(60,70,95,0.85)';
-    for (var i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.arc(0, -rBody * 0.62 + i * rBody * 0.40, Math.max(0.8, s * 0.052), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.fillStyle = 'rgba(45,55,80,0.95)';
-    ctx.beginPath(); ctx.arc(-rHead * 0.32, hy - rHead * 0.22, Math.max(0.9, s * 0.052), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(rHead * 0.32, hy - rHead * 0.22, Math.max(0.9, s * 0.052), 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#ff9a3c';
-    ctx.beginPath();
-    ctx.moveTo(-rHead * 0.02, hy - rHead * 0.02);
-    ctx.lineTo(rHead * 0.62, hy + rHead * 0.08);
-    ctx.lineTo(-rHead * 0.02, hy + rHead * 0.16);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#e0425c';
-    ctx.beginPath();
-    ctx.ellipse(0, hy + rHead * 0.52, rHead * 0.60, rHead * 0.22, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(rHead * 0.18, hy + rHead * 0.58);
-    ctx.lineTo(rHead * 0.50, hy + rHead * 1.50);
-    ctx.lineTo(rHead * 0.12, hy + rHead * 1.50);
-    ctx.lineTo(0.0, hy + rHead * 0.64);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#2b2f45';
-    ctx.beginPath();
-    ctx.ellipse(0, hy - rHead * 0.76, rHead * 0.84, rHead * 0.19, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillRect(-rHead * 0.50, hy - rHead * 1.64, rHead * 1.00, rHead * 0.90);
-    ctx.fillStyle = '#e0425c';
-    ctx.fillRect(-rHead * 0.50, hy - rHead * 0.96, rHead * 1.00, rHead * 0.21);
-
-    ctx.strokeStyle = '#5a4630';
-    ctx.lineWidth = Math.max(1, s * 0.07);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-rBody * 0.86, -rBody * 1.14);
-    ctx.lineTo(-rBody * 1.58, -rBody * 1.50);
-    ctx.moveTo(-rBody * 1.26, -rBody * 1.34);
-    ctx.lineTo(-rBody * 1.42, -rBody * 1.66);
-    ctx.moveTo(rBody * 0.86, -rBody * 1.14);
-    ctx.lineTo(rBody * 1.58, -rBody * 1.50);
-    ctx.moveTo(rBody * 1.26, -rBody * 1.34);
-    ctx.lineTo(rBody * 1.42, -rBody * 1.66);
-    ctx.stroke();
-
-    ctx.restore();
-    ctx.globalAlpha = 1;
-  }
-
-  function drawCane(x, yb, h, tilt) {
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.save();
-    ctx.translate(x, yb);
-    ctx.rotate(tilt);
-
-    var w = h * 0.14;
-    var r = w * 0.62;
-    var topY = -h * 0.74;
-
-    var sg = ctx.createRadialGradient(0, 0, 0, 0, 0, h * 0.45);
-    sg.addColorStop(0, 'rgba(255,190,215,0.16)');
-    sg.addColorStop(1, 'rgba(255,190,215,0)');
-    ctx.fillStyle = sg;
-    ctx.beginPath(); ctx.ellipse(0, 0, h * 0.45, h * 0.14, 0, 0, Math.PI * 2); ctx.fill();
-
-    function path() {
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(0, topY);
-      ctx.arc(r, topY, r, Math.PI, 0, false);
-    }
-
-    ctx.lineCap = 'butt';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = w;
-    ctx.strokeStyle = '#fdfbff';
-    path();
-    ctx.stroke();
-
-    ctx.lineWidth = w * 0.96;
-    ctx.strokeStyle = '#e0425c';
-    ctx.setLineDash([w * 0.62, w * 0.62]);
-    ctx.lineDashOffset = 0;
-    path();
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.globalAlpha = 0.45;
-    ctx.lineWidth = w * 0.20;
-    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.26, -h * 0.05);
-    ctx.lineTo(-w * 0.26, topY + r * 0.2);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-
-    ctx.restore();
-  }
-
   function frame(now) {
     if (!startTime) { startTime = now; lastNow = now; }
     var t = now / 1000;
@@ -703,46 +368,55 @@
 
     if (!dragging) {
       rotY += (spin + vel) * dt;
-      vel *= Math.pow(0.06, dt);
+      vel *= Math.pow(0.08, dt);
       if (Math.abs(vel) < 0.0002) vel = 0;
     }
 
-    cosR = Math.cos(rotY);
-    sinR = Math.sin(rotY);
+    var cosR = Math.cos(rotY), sinR = Math.sin(rotY);
     var intro = now - startTime;
-    sc = baseScale * (1 + 0.012 * Math.sin(t * 0.9));
-    scRef = sc;
-    var groundY = cy + TREE_H * 0.5 * sc;
+
+    var breath = 1 + 0.011 * Math.sin(t * 0.85);
+    var colorDrift = 0.5 + 0.5 * Math.sin(t * 0.25);
+    var sc = baseScale * breath;
 
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    drawMoon();
-    drawPines();
-
-    ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = groundGrad;
     ctx.fillRect(0, 0, W, H);
 
-    drawSnowGround(groundY);
+    // 月光
+    var moonX = W * 0.82, moonY = H * 0.18;
+    var moonR = Math.min(W, H) * 0.11;
+    var moonGlow = ctx.createRadialGradient(moonX, moonY, moonR * 0.2, moonX, moonY, moonR);
+    moonGlow.addColorStop(0, 'rgba(255,248,220,0.35)');
+    moonGlow.addColorStop(0.45, 'rgba(210,220,255,0.12)');
+    moonGlow.addColorStop(1, 'rgba(180,200,255,0)');
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = moonGlow;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+    ctx.fill();
 
+    // 地面扩散光环
     ctx.globalCompositeOperation = 'lighter';
-    for (var ri = 0; ri < 3; ri++) {
-      var lp = t * 0.34 + ri / 3;
+    var ringCy = cy + TREE_H * 0.5 * sc;
+    for (var ri = 0; ri < 4; ri++) {
+      var lp = t * 0.26 + ri / 4;
       lp = lp - Math.floor(lp);
-      var rr2 = lp * sc * 0.95;
-      var ra = Math.pow(1 - lp, 1.7) * 0.38;
+      var rr2 = lp * sc * 1.05;
+      var ra = Math.pow(1 - lp, 1.6) * 0.42;
       if (ra > 0.005 && rr2 > 6) {
         ctx.save();
-        ctx.translate(cx, groundY);
-        ctx.scale(1, 0.26);
+        ctx.translate(cx, ringCy);
+        ctx.scale(1, 0.24);
         var rg = ctx.createRadialGradient(0, 0, 0, 0, 0, rr2);
         rg.addColorStop(0.00, 'rgba(255,150,210,0)');
-        rg.addColorStop(0.74, 'rgba(255,150,210,0)');
-        rg.addColorStop(0.86, 'rgba(255,160,215,' + (ra * 0.55) + ')');
-        rg.addColorStop(0.95, 'rgba(255,185,230,' + ra + ')');
+        rg.addColorStop(0.72, 'rgba(255,150,210,0)');
+        rg.addColorStop(0.84, 'rgba(255,160,215,' + (ra * 0.5) + ')');
+        rg.addColorStop(0.94, 'rgba(180,210,255,' + ra + ')');
         rg.addColorStop(1.00, 'rgba(255,150,210,0)');
         ctx.globalAlpha = 1;
         ctx.fillStyle = rg;
@@ -753,241 +427,238 @@
       }
     }
 
+    // 流星
     if (t > nextMeteor) {
       var fromLeft = Math.random() < 0.5;
       meteors.push({
-        x: fromLeft ? Math.random() * W * 0.5 : W * (0.5 + Math.random() * 0.5),
-        y: -20 - Math.random() * H * 0.18,
-        vx: (fromLeft ? 1 : -1) * (140 + Math.random() * 120),
-        vy: 210 + Math.random() * 130,
+        x: fromLeft ? Math.random() * W * 0.4 : W * (0.5 + Math.random() * 0.4),
+        y: -20 - Math.random() * H * 0.15,
+        vx: (fromLeft ? 1 : -1) * (130 + Math.random() * 130),
+        vy: 200 + Math.random() * 140,
         life: 0,
-        max: 1.5 + Math.random() * 0.9
+        max: 1.6 + Math.random() * 1.1
       });
-      nextMeteor = t + 3.5 + Math.random() * 5.5;
+      nextMeteor = t + 3.8 + Math.random() * 6;
     }
     for (var mi = meteors.length - 1; mi >= 0; mi--) {
       var me = meteors[mi];
       me.life += dt;
       me.x += me.vx * dt;
       me.y += me.vy * dt;
-      if (me.life > me.max || me.y > H * 0.8 || me.x < -100 || me.x > W + 100) {
+      if (me.life > me.max || me.y > H * 0.82 || me.x < -120 || me.x > W + 120) {
         meteors.splice(mi, 1);
         continue;
       }
       var fade = Math.sin(Math.min(1, me.life / me.max) * Math.PI);
-      var tx = me.x - me.vx * 0.20;
-      var ty = me.y - me.vy * 0.20;
+      var tx = me.x - me.vx * 0.22;
+      var ty = me.y - me.vy * 0.22;
       var mg = ctx.createLinearGradient(me.x, me.y, tx, ty);
-      mg.addColorStop(0, 'rgba(255,255,255,' + (0.85 * fade) + ')');
-      mg.addColorStop(0.25, 'rgba(255,235,205,' + (0.35 * fade) + ')');
-      mg.addColorStop(1, 'rgba(255,200,240,0)');
+      mg.addColorStop(0, 'rgba(255,255,255,' + (0.9 * fade) + ')');
+      mg.addColorStop(0.25, 'rgba(255,220,170,' + (0.4 * fade) + ')');
+      mg.addColorStop(1, 'rgba(200,220,255,0)');
       ctx.globalAlpha = 1;
       ctx.strokeStyle = mg;
-      ctx.lineWidth = 1.7;
+      ctx.lineWidth = 1.6;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(me.x, me.y);
       ctx.lineTo(tx, ty);
       ctx.stroke();
       ctx.globalAlpha = 0.9 * fade;
-      ctx.drawImage(SP.white, me.x - 3.2, me.y - 3.2, 6.4, 6.4);
+      var mh = 3.4;
+      ctx.drawImage(SP.white, me.x - mh, me.y - mh, mh * 2, mh * 2);
     }
 
-    ctx.globalCompositeOperation = 'lighter';
+    // 星空
     for (var si = 0; si < stars.length; si++) {
       var st = stars[si];
-      var sa2 = st.a * (0.45 + 0.55 * Math.sin(t * st.sp + st.ph));
+      var sa2 = st.a * (0.42 + 0.58 * Math.sin(t * st.sp + st.ph));
       if (sa2 <= 0.01) continue;
       ctx.globalAlpha = sa2;
       var sr2 = st.r * 2.4;
       ctx.drawImage(SP.white, st.x - sr2, st.y - sr2, sr2 * 2, sr2 * 2);
     }
 
+    // 粒子树主体
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i];
 
-      var prog = (intro - p.delay) / 1300;
+      var prog = (intro - p.delay) / 3200;
       if (prog < 0) prog = 0;
       else if (prog > 1) prog = 1;
-      var ep = 1 - Math.pow(1 - prog, 3);
+      prog = 1 - Math.pow(1 - prog, 3);
 
-      var wx = p.ox + (p.x - p.ox) * ep;
-      var wy = p.oy + (p.y - p.oy) * ep;
-      var wz = p.oz + (p.z - p.oz) * ep;
+      var wx = p.ox + (p.x - p.ox) * prog;
+      var wy = p.oy + (p.y - p.oy) * prog;
+      var wz = p.oz + (p.z - p.oz) * prog;
 
-      var bob = Math.sin(t * p.sp + p.ph) * 0.012;
-      var q = project(wx, wy + bob, wz);
-      var sx = q.x, sy = q.y, persp = q.p;
+      var bob = Math.sin(t * p.sp + p.ph) * 0.013;
+      var pulse = 0.72 + 0.28 * Math.sin(t * 2.4 + p.pulse * 13 + p.ph);
 
-      var sz = p.size * persp * sc * 1.35;
-      var taper = 0.42 + 0.58 * Math.pow(p.rr, 0.55);
-      sz *= 0.62 + 0.38 * Math.pow(p.rr, 0.5);
+      var x1 = wx * cosR - wz * sinR;
+      var z1 = wx * sinR + wz * cosR;
+
+      var persp = FOV / (FOV + z1);
+      var sx = cx + x1 * persp * sc;
+      var sy = cy - (wy + bob) * persp * sc;
+
+      var sz = p.size * persp * sc * 1.4;
+      var taper = 0.4 + 0.6 * Math.pow(p.rr, 0.55);
+      sz *= 0.6 + 0.4 * Math.pow(p.rr, 0.5);
       if (sz < 0.35) continue;
 
-      var a = p.alpha * ep * (0.62 + 0.38 * Math.sin(t * p.sp * 1.7 + p.ph * 2.0));
+      var a = p.alpha * prog * (0.55 + 0.45 * Math.sin(t * p.sp * 1.6 + p.ph * 1.8));
       a *= taper;
-      a *= (0.55 + 0.45 * persp);
+      a *= (0.52 + 0.48 * persp);
+      a *= pulse;
       if (a <= 0.012) continue;
       if (a > 1) a = 1;
 
-      if (prog < 0.985) {
-        for (var ti2 = 1; ti2 <= 2; ti2++) {
-          var ep2 = 1 - Math.pow(1 - Math.max(0, prog - ti2 * 0.075), 3);
-          var tx2 = p.ox + (p.x - p.ox) * ep2;
-          var ty2 = p.oy + (p.y - p.oy) * ep2;
-          var tz2 = p.oz + (p.z - p.oz) * ep2;
-          var q2 = project(tx2, ty2, tz2);
-          var tsz = sz * (1 - ti2 * 0.34);
-          if (tsz < 0.3) continue;
-          ctx.globalAlpha = a * (0.34 - ti2 * 0.12);
-          ctx.drawImage(SP[p.key], q2.x - tsz, q2.y - tsz, tsz * 2, tsz * 2);
-        }
-      }
+      var key = p.key;
+      if (colorDrift > 0.6 && p.key === 'pink') key = Math.random() < 0.5 ? 'rose' : 'pink';
+      if (colorDrift < 0.35 && p.key === 'purple') key = Math.random() < 0.5 ? 'blue' : 'purple';
 
       ctx.globalAlpha = a;
-      ctx.drawImage(SP[p.key], sx - sz, sy - sz, sz * 2, sz * 2);
+      ctx.drawImage(SP[key], sx - sz, sy - sz, sz * 2, sz * 2);
 
-      if (!p.done && prog >= 1) {
-        p.done = true;
-        if (p.idx % 10 === 0 && flashes.length < 150) {
-          flashes.push({ x: sx, y: sy, life: 0, max: 0.55, r: Math.max(3, sc * 0.030) });
-        }
+      // 落位爆闪
+      if (i % 11 === 0 && prog > 0.92 && prog < 1) {
+        var flash = 1 - (prog - 0.92) / 0.08;
+        ctx.globalAlpha = flash * 0.55;
+        var fsz = sz * 2.6;
+        ctx.drawImage(SP.gold, sx - fsz, sy - fsz, fsz * 2, fsz * 2);
       }
     }
 
-    for (var fi2 = flashes.length - 1; fi2 >= 0; fi2--) {
-      var fl = flashes[fi2];
-      fl.life += dt;
-      if (fl.life > fl.max) { flashes.splice(fi2, 1); continue; }
-      var flo = 1 - fl.life / fl.max;
-      var fr = fl.r * (0.6 + flo * 1.1);
-      ctx.globalAlpha = flo * flo * 0.85;
-      ctx.drawImage(SP.white, fl.x - fr, fl.y - fr, fr * 2, fr * 2);
-      ctx.globalAlpha = flo * 0.26;
-      ctx.strokeStyle = 'rgba(255,245,225,1)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(fl.x - fr * 1.25, fl.y); ctx.lineTo(fl.x + fr * 1.25, fl.y);
-      ctx.moveTo(fl.x, fl.y - fr * 1.25); ctx.lineTo(fl.x, fl.y + fr * 1.25);
-      ctx.stroke();
+    // 外层光晕粒子
+    for (var hi = 0; hi < 2; hi++) {
+      if (Math.random() < 0.04) halos.push(newHalo());
+    }
+    for (var hi2 = halos.length - 1; hi2 >= 0; hi2--) {
+      var h = halos[hi2];
+      h.life += dt;
+      if (h.life > h.max) { halos.splice(hi2, 1); continue; }
+      var ha = (1 - h.life / h.max) * 0.35;
+      if (ha <= 0.01) continue;
+      var hx1 = h.x * cosR - h.z * sinR;
+      var hz1 = h.x * sinR + h.z * cosR;
+      var hper = FOV / (FOV + hz1);
+      var hsx = cx + hx1 * hper * sc;
+      var hsy = cy - h.y * hper * sc;
+      var hsz = h.size * hper * sc * 1.6;
+      ctx.globalAlpha = ha;
+      ctx.drawImage(SP[h.key], hsx - hsz, hsy - hsz, hsz * 2, hsz * 2);
     }
 
-    for (var li = 0; li < lights.length; li++) {
-      var lt = lights[li];
-      var growL = (intro - 1150 - lt.u * 600) / 850;
-      if (growL <= 0) continue;
-      if (growL > 1) growL = 1;
-      var lp3 = project(lt.x, lt.y, lt.z);
-      var blink = Math.pow(Math.max(0, Math.sin(t * 2.4 - lt.i * 0.55)), 1.4);
-      var la = (0.26 + 0.74 * blink) * (0.55 + 0.45 * lp3.p) * growL;
-      var lg = sc * 0.030 * lp3.p * (0.80 + 0.45 * blink);
-      ctx.globalAlpha = la * 0.42;
-      ctx.drawImage(SP[lt.key], lp3.x - lg, lp3.y - lg, lg * 2, lg * 2);
-      var lc = lg * 0.34;
-      ctx.globalAlpha = la;
-      ctx.drawImage(SP[lt.key], lp3.x - lc, lp3.y - lc, lc * 2, lc * 2);
-    }
-
-    for (var bi2 = 0; bi2 < baubles.length; bi2++) {
-      var bb = baubles[bi2];
-      var growB = (intro - 1500 - bb.u * 560) / 750;
-      if (growB <= 0) continue;
-      if (growB > 1) growB = 1;
-      growB = 1 - Math.pow(1 - growB, 2);
-      var bp = project(bb.x, bb.y, bb.z);
-      var brad = bb.size * bp.p * sc;
-      if (brad < 0.7) continue;
-      var ba = (0.72 + 0.22 * Math.sin(t * 1.7 + bb.ph)) * growB;
-      ba *= 0.55 + 0.45 * bp.p;
-      if (ba <= 0.012) continue;
-      ctx.globalAlpha = ba > 1 ? 1 : ba;
-      ctx.drawImage(SP[bb.key], bp.x - brad, bp.y - brad, brad * 2, brad * 2);
-    }
-
-    var decoIn = (intro - 2100) / 850;
-    if (decoIn > 0) {
-      if (decoIn > 1) decoIn = 1;
-      ctx.globalAlpha = decoIn;
-      drawCane(cx - sc * 0.62, groundY + sc * 0.10 + (1 - decoIn) * sc * 0.10, sc * 0.34, 0.10);
-      drawCane(cx + sc * 0.42, groundY + sc * 0.14 + (1 - decoIn) * sc * 0.10, sc * 0.26, -0.12);
-      drawSnowman(cx + sc * 0.84, groundY + sc * 0.17 + (1 - decoIn) * sc * 0.10, sc * 0.092);
-      ctx.globalCompositeOperation = 'lighter';
-    }
-
+    // 绕树飞舞粒子
     for (var fi = 0; fi < flies.length; fi++) {
       var f = flies[fi];
       f.u += f.vup * dt;
-      if (f.u > 1.03) { f.u = -0.03; f.ang = Math.random() * Math.PI * 2; }
-      for (var ti = 0; ti < 5; ti++) {
-        var uu = f.u - ti * 0.020;
+      if (f.u > 1.04) { f.u = -0.04; f.ang = Math.random() * Math.PI * 2; }
+      for (var ti = 0; ti < 6; ti++) {
+        var uu = f.u - ti * 0.018;
         if (uu < 0 || uu > 1) continue;
-        var rad2 = TREE_R * Math.pow(1 - uu, 0.94) * f.rr;
+        var rad2 = TREE_R * Math.pow(1 - uu, 0.92) * f.rr;
         var angf = f.ang + t * f.rate;
         var fx = Math.cos(angf) * rad2;
         var fz = Math.sin(angf) * rad2;
-        var fy = (uu - 0.5) * TREE_H + Math.sin(t * 1.6 + f.wob) * 0.035;
-        var fp = project(fx, fy, fz);
-        var fsz = f.size * fp.p * sc * 1.4 * (1 - ti * 0.16);
+        var fy = (uu - 0.5) * TREE_H + Math.sin(t * 1.5 + f.wob) * 0.04;
+        var fx1 = fx * cosR - fz * sinR;
+        var fz1 = fx * sinR + fz * cosR;
+        var fper = FOV / (FOV + fz1);
+        var fsx = cx + fx1 * fper * sc;
+        var fsy = cy - fy * fper * sc;
+        var fsz = f.size * fper * sc * 1.45 * (1 - ti * 0.14);
         if (fsz < 0.3) continue;
-        var fa = f.a * (0.55 + 0.45 * Math.sin(t * 3.1 + f.wob)) * (1 - ti * 0.30) * 0.62;
-        fa *= 0.55 + 0.45 * fp.p;
+        var fa = f.a * (0.52 + 0.48 * Math.sin(t * 2.9 + f.wob)) * (1 - ti * 0.28) * 0.6;
+        fa *= 0.52 + 0.48 * fper;
         if (fa <= 0.012) continue;
         ctx.globalAlpha = fa;
-        ctx.drawImage(SP[f.key], fp.x - fsz, fp.y - fsz, fsz * 2, fsz * 2);
+        ctx.drawImage(SP[f.key], fsx - fsz, fsy - fsz, fsz * 2, fsz * 2);
       }
     }
 
+    // 光屑
     for (var pi2 = 0; pi2 < sparks.length; pi2++) {
       var sk = sparks[pi2];
       sk.life += dt;
       if (sk.life > sk.max) { sparks[pi2] = newSpark(false); continue; }
       sk.y -= sk.vy * dt;
-      sk.x += Math.sin(t * 1.3 + sk.ph) * 0.10 * dt;
-      sk.z += Math.cos(t * 1.1 + sk.ph) * 0.10 * dt;
+      sk.x += Math.sin(t * 1.2 + sk.ph) * 0.11 * dt;
+      sk.z += Math.cos(t * 1.0 + sk.ph) * 0.11 * dt;
 
-      var sp2 = project(sk.x, sk.y, sk.z);
-      var ssz = sk.size * sp2.p * sc * 1.35;
+      var skx1 = sk.x * cosR - sk.z * sinR;
+      var skz1 = sk.x * sinR + sk.z * cosR;
+      var skper = FOV / (FOV + skz1);
+      var ssx = cx + skx1 * skper * sc;
+      var ssy = cy - sk.y * skper * sc;
+      var ssz = sk.size * skper * sc * 1.4;
       if (ssz < 0.25) continue;
 
-      var lps = sk.life / sk.max;
-      var fadesk = Math.min(1, lps * 4) * (1 - lps);
-      var ska = fadesk * 0.9 * (0.55 + 0.45 * sp2.p);
+      var lp2 = sk.life / sk.max;
+      var fadesk = Math.min(1, lp2 * 3.6) * (1 - lp2);
+      var ska = fadesk * 0.92 * (0.52 + 0.48 * skper);
       if (ska <= 0.012) continue;
       ctx.globalAlpha = ska;
-      ctx.drawImage(SP[sk.key], sp2.x - ssz, sp2.y - ssz, ssz * 2, ssz * 2);
+      ctx.drawImage(SP[sk.key], ssx - ssz, ssy - ssz, ssz * 2, ssz * 2);
     }
 
+    // 螺旋尾迹
+    if (Math.random() < 0.06) trails.push(newTrail());
+    for (var tr = trails.length - 1; tr >= 0; tr--) {
+      var trl = trails[tr];
+      trl.life += dt;
+      if (trl.life > trl.max) { trails.splice(tr, 1); continue; }
+      trl.ang += trl.vAng * dt;
+      var rad3 = TREE_R * Math.pow(1 - trl.u, 0.92) * 0.78;
+      var tx2 = Math.cos(trl.ang) * rad3;
+      var tz2 = Math.sin(trl.ang) * rad3;
+      var ty2 = trl.y;
+      var tx1 = tx2 * cosR - tz2 * sinR;
+      var tz1 = tx2 * sinR + tz2 * cosR;
+      var tper = FOV / (FOV + tz1);
+      var tsx = cx + tx1 * tper * sc;
+      var tsy = cy - ty2 * tper * sc;
+      var tsz = trl.size * tper * sc * 1.35;
+      var tfa = (1 - trl.life / trl.max) * 0.7;
+      if (tsz < 0.25 || tfa <= 0.01) continue;
+      ctx.globalAlpha = tfa;
+      ctx.drawImage(SP[trl.key], tsx - tsz, tsy - tsz, tsz * 2, tsz * 2);
+    }
+
+    // 点击爆星
     for (var bi = bursts.length - 1; bi >= 0; bi--) {
       var bu = bursts[bi];
       bu.life += dt;
       if (bu.life > bu.max) { bursts.splice(bi, 1); continue; }
       bu.x += bu.vx * dt;
       bu.y += bu.vy * dt;
-      bu.vx *= Math.pow(0.18, dt);
-      bu.vy = bu.vy * Math.pow(0.18, dt) + 70 * dt;
+      bu.vx *= Math.pow(0.2, dt);
+      bu.vy = bu.vy * Math.pow(0.2, dt) + 72 * dt;
       var bla = (1 - bu.life / bu.max);
       ctx.globalAlpha = Math.min(1, bla * 1.2);
-      var bsz = bu.size * (0.7 + 0.5 * bla) * 2.2;
+      var bsz = bu.size * (0.68 + 0.52 * bla) * 2.3;
       ctx.drawImage(SP[bu.key], bu.x - bsz, bu.y - bsz, bsz * 2, bsz * 2);
     }
 
+    // 树顶星
     var starX = cx;
-    var starY = cy - (TREE_H * 0.5 + 0.11) * sc;
-    var starIn = (intro - 2500) / 1100;
+    var starY = cy - (TREE_H * 0.5 + 0.12) * sc;
+    var starIn = (intro - 600) / 1600;
     if (starIn < 0) starIn = 0; else if (starIn > 1) starIn = 1;
     starIn = 1 - Math.pow(1 - starIn, 2);
-    var pulse = (0.86 + 0.14 * Math.sin(t * 2.1)) * starIn;
+    var pulse = (0.84 + 0.16 * Math.sin(t * 1.9)) * starIn;
     if (pulse > 0.001) {
       ctx.save();
       ctx.translate(starX, starY);
-      ctx.rotate(t * 0.22);
-      var rayLen = sc * 0.44 * pulse;
-      var rayW = sc * 0.011;
+      ctx.rotate(t * 0.2);
+      var rayLen = sc * 0.46 * pulse;
+      var rayW = sc * 0.012;
       for (var k = 0; k < 4; k++) {
         ctx.rotate(Math.PI / 2);
         var g3 = ctx.createLinearGradient(0, 0, rayLen, 0);
-        g3.addColorStop(0, 'rgba(255,240,196,0.62)');
-        g3.addColorStop(0.45, 'rgba(255,222,150,0.16)');
+        g3.addColorStop(0, 'rgba(255,244,206,0.65)');
+        g3.addColorStop(0.45, 'rgba(255,222,150,0.18)');
         g3.addColorStop(1, 'rgba(255,210,140,0)');
         ctx.fillStyle = g3;
         ctx.globalAlpha = 1;
@@ -998,61 +669,31 @@
         ctx.closePath();
         ctx.fill();
       }
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = 'rgba(255,246,208,0.95)';
-      ctx.beginPath();
-      var R1 = sc * 0.070 * pulse, R2 = R1 * 0.42;
-      for (var s5 = 0; s5 < 10; s5++) {
-        var ang5 = -Math.PI / 2 + s5 * Math.PI / 5;
-        var rr5 = s5 % 2 === 0 ? R1 : R2;
-        if (s5 === 0) ctx.moveTo(Math.cos(ang5) * rr5, Math.sin(ang5) * rr5);
-        else ctx.lineTo(Math.cos(ang5) * rr5, Math.sin(ang5) * rr5);
-      }
-      ctx.closePath();
-      ctx.fill();
       ctx.restore();
 
-      var haloR = sc * 0.155 * pulse;
-      ctx.globalAlpha = 0.55;
+      var haloR = sc * 0.16 * pulse;
+      ctx.globalAlpha = 0.56;
       ctx.drawImage(SP.gold, starX - haloR, starY - haloR, haloR * 2, haloR * 2);
-      var coreR = sc * 0.045 * pulse;
-      ctx.globalAlpha = 0.95;
+      var coreR = sc * 0.056 * pulse;
+      ctx.globalAlpha = 0.98;
       ctx.drawImage(SP.white, starX - coreR, starY - coreR, coreR * 2, coreR * 2);
     }
 
+    // 雪花
     ctx.globalCompositeOperation = 'lighter';
     for (var j = 0; j < snow.length; j++) {
       var s2 = snow[j];
       s2.y += s2.vy * dt;
-      s2.x += (s2.vx + Math.sin(t * 0.9 + s2.ph) * 14) * dt;
+      s2.x += (s2.vx + Math.sin(t * 0.8 + s2.ph) * 12) * dt;
       if (s2.y > H + 12) { s2.y = -12; s2.x = Math.random() * W; }
       if (s2.x < -12) s2.x = W + 12;
       else if (s2.x > W + 12) s2.x = -12;
 
-      var sAlpha = s2.a * (0.55 + 0.45 * Math.sin(t * 1.7 + s2.ph));
+      var sAlpha = s2.a * (0.52 + 0.48 * Math.sin(t * 1.6 + s2.ph));
       if (sAlpha <= 0.01) continue;
       ctx.globalAlpha = sAlpha;
-      var ss = s2.r * 2.2;
+      var ss = s2.r * 2.1;
       ctx.drawImage(SP.snow, s2.x - ss, s2.y - ss, ss * 2, ss * 2);
-    }
-
-    for (var kj = 0; kj < flakes.length; kj++) {
-      var fl2 = flakes[kj];
-      fl2.y += fl2.vy * dt;
-      fl2.x += (fl2.vx + Math.sin(t * 0.8 + fl2.ph) * 18) * dt;
-      fl2.rot += fl2.vr * dt;
-      if (fl2.y > H + 20) { fl2.y = -20; fl2.x = Math.random() * W; }
-      if (fl2.x < -20) fl2.x = W + 20;
-      else if (fl2.x > W + 20) fl2.x = -20;
-
-      var fa2 = fl2.a * (0.55 + 0.45 * Math.sin(t * 1.4 + fl2.ph));
-      if (fa2 <= 0.01) continue;
-      ctx.globalAlpha = fa2;
-      ctx.save();
-      ctx.translate(fl2.x, fl2.y);
-      ctx.rotate(fl2.rot);
-      ctx.drawImage(SP.flake, -fl2.r, -fl2.r, fl2.r * 2, fl2.r * 2);
-      ctx.restore();
     }
 
     ctx.globalAlpha = 1;
@@ -1061,7 +702,7 @@
 
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function () {
-    setTimeout(resize, 220);
+    setTimeout(resize, 240);
   });
 
   resize();
